@@ -5,27 +5,35 @@
 #         self.next = next
 class Solution:
     def mergeKLists(self, lists: list[ListNode | None]) -> ListNode | None:
-        dummys = []
+        if len(lists) == 0:
+            return None
+        
+        while len(lists) > 1:
+            merged_lists = []
+
+            for i in range(0, len(lists), 2):
+                l1 = lists[i]
+                l2 = lists[i + 1] if i + 1 < len(lists) else None
+                merged_lists.append(self.mergeList(l1, l2))
+
+            lists = merged_lists
+
+        return lists[0]
+        
+    def mergeList(self, l1, l2):
         dummy = ListNode()
         current = dummy
 
-        for l in lists:
-            if l != None:
-                dummys.append(l)
-        
-        while dummys != []:
-            idx_minimum = 0
-
-            for i in range(1, len(dummys)):
-                if dummys[i].val < dummys[idx_minimum].val:
-                    idx_minimum = i
-
-            current.next = ListNode(dummys[idx_minimum].val)
-            current = current.next
-
-            if dummys[idx_minimum].next == None:
-                dummys.pop(idx_minimum)
+        while l1 != None and l2 != None:
+            if l1.val <= l2.val:
+                current.next = l1
+                l1 = l1.next
             else:
-                dummys[idx_minimum] = dummys[idx_minimum].next
+                current.next = l2
+                l2 = l2.next
+
+            current = current.next
         
+        current.next = l1 if l1 != None else l2
+
         return dummy.next
